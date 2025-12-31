@@ -1,0 +1,7 @@
+project_id = "teipqevfgnoemvwheoqc"
+
+[functions.generate-recommendation]
+verify_jwt = false
+
+[functions.generate-headline]
+verify_jwt = false
