@@ -6,7 +6,8 @@ import {
   BarChart3, 
   Sparkles,
   Settings,
-  LogOut
+  LogOut,
+  Share2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
@@ -18,6 +19,7 @@ const navigation = [
   { name: 'Posts', href: '/posts', icon: FileText },
   { name: 'Analytics', href: '/analytics', icon: BarChart3 },
   { name: 'AI Assistant', href: '/ai-assistant', icon: Sparkles },
+  { name: 'Social Accounts', href: '/social-accounts', icon: Share2 },
 ];
 
 export function Sidebar() {

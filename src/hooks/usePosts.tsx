@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import * as api from '@/integrations/mongodb/client';
 import type { Post, PostWithEngagement, Platform, PostStatus } from '@/types/database';
 import { useAuth } from './useAuth';
 import { toast } from 'sonner';
@@ -12,93 +12,56 @@ export function usePosts() {
     queryKey: ['posts', user?.id],
     queryFn: async (): Promise<PostWithEngagement[]> => {
       if (!user) return [];
-      
-      const { data: posts, error: postsError } = await supabase
-        .from('posts')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('published_at', { ascending: false });
-
-      if (postsError) throw postsError;
-
-      const postsWithEngagement = await Promise.all(
-        (posts || []).map(async (post) => {
-          const { data: engagement } = await supabase
-            .from('engagements')
-            .select('*')
-            .eq('post_id', post.id)
-            .order('recorded_at', { ascending: false })
-            .limit(1)
-            .single();
-
-          return {
-            ...post,
-            platform: post.platform as Platform,
-            status: post.status as PostStatus,
-            engagement: engagement || undefined,
-          };
-        })
-      );
-
-      return postsWithEngagement;
+      const posts = await api.getPosts();
+      return posts || [];
     },
     enabled: !!user,
+    refetchInterval: 30000, // Refetch every 30 seconds for real-time updates
+    refetchOnWindowFocus: true,
+    refetchOnMount: true,
+    staleTime: 0, // Always consider data stale to enable refetching
   });
 
   const createPostMutation = useMutation({
     mutationFn: async (post: Omit<Post, 'id' | 'user_id' | 'created_at' | 'updated_at'>) => {
       if (!user) throw new Error('Not authenticated');
-      
-      const { data, error } = await supabase
-        .from('posts')
-        .insert({ ...post, user_id: user.id })
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data;
+      return await api.createPost(post);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] }); // Refresh analytics when posts change
       toast.success('Post created successfully');
     },
-    onError: (error) => {
-      toast.error('Failed to create post: ' + error.message);
+    onError: (error: any) => {
+      toast.error('Failed to create post: ' + (error.message || 'Unknown error'));
     },
   });
 
   const updatePostMutation = useMutation({
     mutationFn: async ({ id, ...updates }: Partial<Post> & { id: string }) => {
-      const { data, error } = await supabase
-        .from('posts')
-        .update(updates)
-        .eq('id', id)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data;
+      return await api.updatePost(id, updates);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] }); // Refresh analytics when posts change
       toast.success('Post updated successfully');
     },
-    onError: (error) => {
-      toast.error('Failed to update post: ' + error.message);
+    onError: (error: any) => {
+      toast.error('Failed to update post: ' + (error.message || 'Unknown error'));
     },
   });
 
   const deletePostMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('posts').delete().eq('id', id);
-      if (error) throw error;
+      await api.deletePost(id);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] }); // Refresh analytics when posts change
       toast.success('Post deleted successfully');
     },
-    onError: (error) => {
-      toast.error('Failed to delete post: ' + error.message);
+    onError: (error: any) => {
+      toast.error('Failed to delete post: ' + (error.message || 'Unknown error'));
     },
   });
 

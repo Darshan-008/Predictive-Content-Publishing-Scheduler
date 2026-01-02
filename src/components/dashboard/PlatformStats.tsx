@@ -19,11 +19,29 @@ const platformLabels: Record<Platform, string> = {
 };
 
 export function PlatformStats({ data }: PlatformStatsProps) {
-  const chartData = data.map(item => ({
+  const chartData = (data || []).map(item => ({
     name: platformLabels[item.platform],
     value: item.totalEngagement,
     color: platformColors[item.platform],
   }));
+
+  if (!data || data.length === 0) {
+    return (
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold">Platform Performance</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-[250px] flex items-center justify-center">
+            <div className="text-center text-muted-foreground">
+              <p className="text-sm">No platform data available</p>
+              <p className="text-xs mt-1">Post content to see platform performance</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="glass-card">

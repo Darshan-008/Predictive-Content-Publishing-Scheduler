@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ContentCalendar } from '@/components/calendar/ContentCalendar';
 import { SchedulePostDialog } from '@/components/calendar/SchedulePostDialog';
+import { ExportButton } from '@/components/calendar/ExportButton';
 import { useScheduledPosts } from '@/hooks/useScheduledPosts';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { Button } from '@/components/ui/button';
@@ -67,10 +68,13 @@ export default function CalendarPage() {
             <h1 className="text-2xl font-bold text-foreground">Content Calendar</h1>
             <p className="text-muted-foreground">Schedule and manage your posts</p>
           </div>
-          <Button onClick={() => { setSelectedDate(new Date()); setDialogOpen(true); }}>
-            <Plus className="w-4 h-4 mr-2" />
-            Schedule Post
-          </Button>
+          <div className="flex items-center gap-2">
+            <ExportButton type="scheduled" />
+            <Button onClick={() => { setSelectedDate(new Date()); setDialogOpen(true); }}>
+              <Plus className="w-4 h-4 mr-2" />
+              Schedule Post
+            </Button>
+          </div>
         </div>
 
         <ContentCalendar

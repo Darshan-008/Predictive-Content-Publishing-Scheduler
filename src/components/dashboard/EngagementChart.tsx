@@ -7,10 +7,28 @@ interface EngagementChartProps {
 }
 
 export function EngagementChart({ data }: EngagementChartProps) {
-  const formattedData = data.map(item => ({
+  const formattedData = (data || []).map(item => ({
     ...item,
     date: new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
   }));
+
+  if (!data || data.length === 0) {
+    return (
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold">Engagement Trend</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="h-[300px] flex items-center justify-center">
+            <div className="text-center text-muted-foreground">
+              <p className="text-sm">No engagement data available</p>
+              <p className="text-xs mt-1">Create posts with engagement metrics to see trends</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="glass-card">

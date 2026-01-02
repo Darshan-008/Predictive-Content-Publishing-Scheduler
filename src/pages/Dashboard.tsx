@@ -7,13 +7,13 @@ import { RecentPosts } from '@/components/dashboard/RecentPosts';
 import { usePosts } from '@/hooks/usePosts';
 import { useScheduledPosts } from '@/hooks/useScheduledPosts';
 import { useAnalytics } from '@/hooks/useAnalytics';
-import { FileText, Calendar, TrendingUp, Sparkles } from 'lucide-react';
+import { FileText, Calendar, TrendingUp, Sparkles, RefreshCw } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Dashboard() {
   const { posts, isLoading: postsLoading } = usePosts();
   const { scheduledPosts, isLoading: scheduledLoading } = useScheduledPosts();
-  const { data: analytics, isLoading: analyticsLoading } = useAnalytics();
+  const { data: analytics, isLoading: analyticsLoading, error: analyticsError, isFetching: analyticsFetching } = useAnalytics();
 
   const totalEngagement = posts.reduce((sum, post) => {
     if (!post.engagement) return sum;
@@ -44,10 +44,29 @@ export default function Dashboard() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
-          <p className="text-muted-foreground">Overview of your content performance</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+            <p className="text-muted-foreground">Overview of your content performance</p>
+          </div>
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            {analyticsFetching && (
+              <>
+                <RefreshCw className="w-3 h-3 animate-spin" />
+                <span>Updating...</span>
+              </>
+            )}
+            <span className="text-xs">Auto-refresh: 30s</span>
+          </div>
         </div>
+
+        {analyticsError && (
+          <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+            <p className="text-sm text-destructive">
+              Error loading analytics: {analyticsError instanceof Error ? analyticsError.message : 'Unknown error'}
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard

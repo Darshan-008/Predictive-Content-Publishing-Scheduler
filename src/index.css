@@ -1,8 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 @layer base {
   :root {
@@ -110,8 +110,51 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply text-foreground font-sans antialiased;
     font-family: 'Inter', system-ui, sans-serif;
+    /* Beautiful gradient background for light theme */
+    background: linear-gradient(135deg, 
+      hsl(220 14% 96%) 0%, 
+      hsl(243 75% 97%) 25%,
+      hsl(252 100% 96%) 50%,
+      hsl(243 75% 97%) 75%,
+      hsl(220 14% 96%) 100%
+    );
+    background-attachment: fixed;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 50%, hsl(243 75% 90% / 0.3) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, hsl(252 100% 90% / 0.3) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .dark body {
+    /* Beautiful gradient background for dark theme */
+    background: linear-gradient(135deg, 
+      hsl(224 71% 4%) 0%, 
+      hsl(243 75% 6%) 25%,
+      hsl(252 100% 6%) 50%,
+      hsl(243 75% 6%) 75%,
+      hsl(224 71% 4%) 100%
+    );
+    background-attachment: fixed;
+  }
+
+  .dark body::before {
+    background: 
+      radial-gradient(circle at 20% 50%, hsl(243 75% 20% / 0.2) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, hsl(252 100% 20% / 0.2) 0%, transparent 50%);
   }
 }
 
@@ -134,6 +177,16 @@
 
   .platform-instagram {
     @apply bg-[hsl(var(--instagram))] text-white;
+  }
+
+  /* Hide scrollbar but keep scrolling functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Chrome, Safari and Opera */
   }
 }
 

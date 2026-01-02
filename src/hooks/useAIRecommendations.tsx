@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import * as api from '@/integrations/mongodb/client';
 import type { AIRecommendation, Platform, AnalyticsData } from '@/types/database';
 import { toast } from 'sonner';
 
@@ -12,31 +12,21 @@ interface GenerateRecommendationParams {
 export function useAIRecommendations() {
   const generateRecommendation = useMutation({
     mutationFn: async ({ content, platform, analytics }: GenerateRecommendationParams): Promise<AIRecommendation> => {
-      const { data, error } = await supabase.functions.invoke('generate-recommendation', {
-        body: { content, platform, analytics },
-      });
-
-      if (error) throw error;
-      return data as AIRecommendation;
+      return await api.generateRecommendation({ content, platform, analytics });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       console.error('AI recommendation error:', error);
-      toast.error('Failed to generate AI recommendation');
+      toast.error('Failed to generate AI recommendation: ' + (error.message || 'Unknown error'));
     },
   });
 
   const generateHeadline = useMutation({
     mutationFn: async ({ content, platform }: { content: string; platform: Platform }): Promise<string> => {
-      const { data, error } = await supabase.functions.invoke('generate-headline', {
-        body: { content, platform },
-      });
-
-      if (error) throw error;
-      return data.headline as string;
+      return await api.generateHeadline(content, platform);
     },
-    onError: (error) => {
+    onError: (error: any) => {
       console.error('Headline generation error:', error);
-      toast.error('Failed to generate headline');
+      toast.error('Failed to generate headline: ' + (error.message || 'Unknown error'));
     },
   });
 
