@@ -27,3 +27,22 @@ API endpoints:
 Next steps:
 - Add additional fields/migrations to match your Supabase schema.
 - Replace frontend calls to Supabase with the new API wrappers.
+
+Seed sample data
+
+- **Generate sample data:** the project includes a script that seeds demo data (user, published posts, scheduled posts, and engagement records) into your MongoDB instance.
+
+ 1. Ensure your `.env` contains a valid `MONGO_URI`.
+ 2. From the repo root or inside the `server` folder install deps and run the generator:
+
+```bash
+cd server
+npm install
+npm run generate-sample-data
+```
+
+- **Credentials:** After seeding, log in with:
+	- Email: `demo@example.com`
+	- Password: `demo123`
+
+This seeded dataset is used by the frontend to demonstrate analytics, engagement charts, and scheduling features.
